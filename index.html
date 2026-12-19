@@ -1,98 +1,92 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Never Gonna Give You Up</title>
-  <style>
-    body { margin: 0; background: black; color: white; font: 1rem system-ui; }
-    main { position: fixed; inset: 0; background: black; }
-    video { width: 100%; height: 100%; object-fit: contain; }
-    button, p {
-      position: absolute;
-      top: 6%;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: .85rem 1.25rem;
-      border-radius: 2rem;
-      border: 1px solid #ffffff60;
-      background: #111d;
-      color: white;
-      font: inherit;
-      font-weight: 600;
-      width: max-content;
-      max-width: 92%;
-    }
-    button { cursor: pointer; }
-    button:hover, button:focus-visible { background: white; color: black; }
-    a { color: inherit; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有一份礼物给你</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #000; font: 16px system-ui, sans-serif; }
+  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  main {
+    position: fixed; inset: 0; overflow: auto; display: flex; padding: 24px;
+    background: radial-gradient(#c5b7ee 1px, transparent 1.4px) center / 22px 22px #e9e1ff;
+    color: #281a44; text-align: center;
+  }
+  section {
+    margin: auto; width: min(100%, 380px); padding: 32px 24px;
+    background: #fffcf2; border: 2px solid; border-radius: 26px;
+    box-shadow: 6px 7px #281a44;
+  }
+  svg { display: block; width: min(100%, 236px); margin: auto; }
+  h1 { font-size: clamp(21px, 6vw, 28px); margin: 12px 0 26px; }
+  button {
+    width: 100%; padding: 15px; background: #ffce54; color: inherit;
+    border: 2px solid; box-shadow: 0 4px; border-radius: 16px;
+    font: bold 18px system-ui; cursor: pointer;
+  }
+  button:hover { background: #ffdc81; }
+  button:active { transform: translateY(4px); box-shadow: none; }
+  small { display: block; margin-top: 20px; color: #675e76; }
+  p { position: fixed; inset: 0; margin: auto; height: fit-content; text-align: center; color: white; }
+  a { color: inherit; }
+</style>
 </head>
 <body>
-  <main>
-    <video src="./Never-Gonna-Give-You-Up.mp4" autoplay playsinline controls></video>
-    <button hidden>Play fullscreen with sound</button>
-    <p hidden>Playback failed. <a href="./Never-Gonna-Give-You-Up.mp4">Open MP4</a></p>
-  </main>
-  <script>
-    const player = document.querySelector('main');
-    const video = document.querySelector('video');
-    const button = document.querySelector('button');
-    const error = document.querySelector('p');
+<video hidden playsinline controls preload="auto" src="./Never-Gonna-Give-You-Up.mp4"></video>
+<main>
+  <section>
+    <svg viewBox="0 0 240 196" aria-hidden="true">
+      <ellipse cx="120" cy="176" rx="82" ry="8" fill="#e6ddfb"/>
+      <g stroke="#281a44" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <g transform="rotate(-7 120 100)">
+          <rect x="56" y="78" width="128" height="94" rx="8" fill="#b99afa"/>
+          <path fill="#ff756c" d="M107 85h26v87h-26z"/>
+          <path fill="#ff756c" d="M120 64C35 63 70 -20 120 64C170 -20 205 63 120 64Z"/>
+          <path fill="none" d="M93 44l27 20 27-20"/>
+          <rect x="46" y="63" width="148" height="32" rx="6" fill="#d6bfff"/>
+          <path fill="#ff756c" d="M104 63h32v32h-32z"/>
+        </g>
+        <path fill="#ffce54" d="M33 34q0 17 14 19-14 2-14 19Q31 55 19 53q12-2 14-19ZM210 96q0 17 14 19-14 2-14 19-2-17-14-19 12-2 14-19Z"/>
+        <path stroke="#ef534e" stroke-width="5" d="m27 120 7 9M187 35l9-10M205 56l11-3"/>
+      </g>
+    </svg>
+    <h1>有人送了你一份礼物</h1>
+    <button>拆开礼物　→</button>
+    <small>将全屏播放 · 含声音</small>
+  </section>
+</main>
+<p hidden>播放失败，<a href="./Never-Gonna-Give-You-Up.mp4">直接打开视频</a></p>
+<script>
+  const video = document.querySelector('video');
+  const card = document.querySelector('main');
+  const error = document.querySelector('p');
 
-    async function fullscreen() {
-      try {
-        if (document.fullscreenElement) return;
-        if (player.requestFullscreen && document.fullscreenEnabled) {
-          await player.requestFullscreen();
-        } else if (video.webkitEnterFullscreen) {
-          video.webkitEnterFullscreen();
-        }
-      } catch {
-        // Keep the viewport-sized player and native controls available.
-      }
-    }
+  function showError() {
+    if (!card.hidden) return;
+    error.hidden = false;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
 
-    function showError() {
-      error.hidden = false;
-      button.hidden = true;
-    }
+  video.addEventListener('error', showError);
+  document.querySelector('button').addEventListener('click', () => {
+    card.hidden = true;
+    video.hidden = false;
+    if (video.error) return showError();
 
-    async function start() {
-      try {
-        await video.play();
-        await fullscreen();
-      } catch {
-        if (video.error) return showError();
-        video.muted = true;
-        try {
-          await video.play();
-        } catch {
-          if (video.error) return showError();
-          // Some browsers require a gesture even for muted playback.
-        }
-      }
-      if (video.error) return showError();
-      if (!video.muted && !video.paused) {
-        if (document.fullscreenElement || video.webkitDisplayingFullscreen ||
-            (!document.fullscreenEnabled && !video.webkitEnterFullscreen)) return;
-        button.textContent = 'Enter fullscreen';
-      }
-      button.hidden = false;
-    }
-
-    button.addEventListener('click', () => {
-      button.hidden = true;
-      video.muted = false;
-      // Both calls need to run within the same user gesture.
-      video.play().catch(() => {
-        if (video.error) showError();
-        else button.hidden = false;
-      });
-      fullscreen();
+    // Keep both requests in the original click, before any await.
+    video.muted = false;
+    video.play().catch(() => {
+      if (video.error) showError();
+      else video.focus();
     });
-    video.addEventListener('error', showError);
-    start();
-  </script>
+    if (document.fullscreenEnabled && video.requestFullscreen) {
+      video.requestFullscreen().catch(() => video.focus());
+    } else if (video.webkitEnterFullscreen) {
+      try { video.webkitEnterFullscreen(); } catch { video.focus(); }
+    }
+  });
+</script>
 </body>
 </html>

@@ -10,25 +10,43 @@
   body { margin: 0; background: #000; font: 16px system-ui, sans-serif; }
   video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   main {
-    position: fixed; inset: 0; overflow: auto; display: flex; padding: 24px;
-    background: radial-gradient(#c5b7ee 1px, transparent 1.4px) center / 22px 22px #e9e1ff;
-    color: #281a44; text-align: center;
+    position: fixed; inset: 0; overflow: auto; display: flex; padding: 22px;
+    background: radial-gradient(ellipse at top, #d5eadf, #95c4b8);
+    color: #153f42;
   }
   section {
-    margin: auto; width: min(100%, 380px); padding: 32px 24px;
-    background: #fffcf2; border: 2px solid; border-radius: 26px;
-    box-shadow: 6px 7px #281a44;
+    margin: auto; width: min(100%, 820px); padding: 10px;
+    background: repeating-linear-gradient(125deg,#da5344 0 14px,#fff9e9 14px 26px,#236564 26px 40px,#fff9e9 40px 52px);
+    border-radius: 12px; box-shadow: 0 24px 54px #163d4133, 0 3px 4px #163d4133;
   }
-  svg { display: block; width: min(100%, 236px); margin: auto; }
-  h1 { font-size: clamp(21px, 6vw, 28px); margin: 12px 0 26px; }
+  article {
+    background: #fffaed; padding: clamp(18px,4vw,44px);
+    border-radius: 5px; display: grid; grid-template-columns: 46% 54%;
+    align-items: center; text-align: center;
+  }
+  header {
+    grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center;
+    font: bold 13px monospace; letter-spacing: .14em; margin-bottom: 36px;
+  }
+  header span { transform: rotate(6deg); color: #bd392a; border: 2px dashed; padding: 7px 12px; }
+  svg { width: 90%; margin: auto; }
+  div { border-left: 1px dashed #a5afa0; padding: 18px 0 18px 10%; }
+  h1 { font-size: clamp(22px,3vw,32px); margin: 0 0 10px; }
+  em { display: block; font: italic 22px Georgia,serif; color: #ad422e; }
   button {
-    width: 100%; padding: 15px; background: #ffce54; color: inherit;
-    border: 2px solid; box-shadow: 0 4px; border-radius: 16px;
+    margin: 30px 0 14px; padding: 15px 0; width: min(100%,260px);
+    border: 0; background: #165750; color: white; border-radius: 30px;
     font: bold 18px system-ui; cursor: pointer;
   }
-  button:hover { background: #ffdc81; }
-  button:active { transform: translateY(4px); box-shadow: none; }
-  small { display: block; margin-top: 20px; color: #675e76; }
+  button:hover { background: #103e39; transform: translateY(-2px); }
+  small { display: block; color: #536664; }
+  @media(max-width: 680px) {
+    article { display: block; }
+    header { margin-bottom: 12px; font-size: 11px; }
+    svg { width: min(80%,220px); }
+    div { border: 0; padding: 12px 0; }
+    button { margin-top: 20px; }
+  }
   p { position: fixed; inset: 0; margin: auto; height: fit-content; text-align: center; color: white; }
   a { color: inherit; }
 </style>
@@ -37,24 +55,30 @@
 <video hidden playsinline controls preload="auto" src="./Never-Gonna-Give-You-Up.mp4"></video>
 <main>
   <section>
+    <article>
+    <header>AIR MAIL ✈ <span>FOR YOU</span></header>
     <svg viewBox="0 0 240 196" aria-hidden="true">
-      <ellipse cx="120" cy="176" rx="82" ry="8" fill="#e6ddfb"/>
-      <g stroke="#281a44" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="120" cy="176" rx="82" ry="8" fill="#ebe3cd"/>
+      <g stroke="#153f42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
         <g transform="rotate(-7 120 100)">
-          <rect x="56" y="78" width="128" height="94" rx="8" fill="#b99afa"/>
-          <path fill="#ff756c" d="M107 85h26v87h-26z"/>
-          <path fill="#ff756c" d="M120 64C35 63 70 -20 120 64C170 -20 205 63 120 64Z"/>
+          <rect x="56" y="78" width="128" height="94" rx="8" fill="#64b8a1"/>
+          <path fill="#ff7057" d="M107 85h26v87h-26z"/>
+          <path fill="#ff7057" d="M120 64C35 63 70 -20 120 64C170 -20 205 63 120 64Z"/>
           <path fill="none" d="M93 44l27 20 27-20"/>
-          <rect x="46" y="63" width="148" height="32" rx="6" fill="#d6bfff"/>
-          <path fill="#ff756c" d="M104 63h32v32h-32z"/>
+          <rect x="46" y="63" width="148" height="32" rx="6" fill="#90d6bb"/>
+          <path fill="#ff7057" d="M104 63h32v32h-32z"/>
         </g>
         <path fill="#ffce54" d="M33 34q0 17 14 19-14 2-14 19Q31 55 19 53q12-2 14-19ZM210 96q0 17 14 19-14 2-14 19-2-17-14-19 12-2 14-19Z"/>
         <path stroke="#ef534e" stroke-width="5" d="m27 120 7 9M187 35l9-10M205 56l11-3"/>
       </g>
     </svg>
-    <h1>有人送了你一份礼物</h1>
+    <div>
+    <h1>寄给你的小惊喜</h1>
+    <em>A little something for you</em>
     <button>拆开礼物　→</button>
     <small>将全屏播放 · 含声音</small>
+  </div>
+    </article>
   </section>
 </main>
 <p hidden>播放失败，<a href="./Never-Gonna-Give-You-Up.mp4">直接打开视频</a></p>

@@ -24,21 +24,18 @@ main{background:linear-gradient(#114956,#398989 45%,#fee2ca);isolation:isolate;o
 canvas{display:block}
 main:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#022f3c44,transparent 29%,transparent 63%,#063d4166 82%,#05373eaa)}
 h1{position:absolute;top:5%;margin:0;width:100%;font:300 min(12vw,19vh)/1 Fold,sans-serif;text-align:center;letter-spacing:.23em;padding-left:.23em;text-shadow:0 3px 15px #00384244;animation:title 1.2s}
-footer{position:absolute;bottom:max(3%,env(safe-area-inset-bottom));width:100%;text-align:center;text-shadow:0 1px 6px #003438}
+footer{position:absolute;bottom:max(12%,env(safe-area-inset-bottom));width:100%;text-align:center;text-shadow:0 1px 6px #003438}
 button{display:block;margin:auto;border:1px solid #cbfff5;border-radius:99px;background:linear-gradient(165deg,#239a93,#086963 55%,#034744);color:white;font:500 clamp(18px,min(3vw,4.5vh),46px)/1 system-ui;letter-spacing:.16em;padding:.67em 1.8em .7em 1.96em;cursor:pointer;transition:transform .22s;animation:glow 4s ease-in-out infinite}
 button:hover{transform:scale(1.04)}
 button:active{transform:scale(.97)}
 button:focus-visible{outline:3px solid white;outline-offset:5px}
-small,span{display:block;letter-spacing:.1em}
-small{margin:1.4vh 0 1.7vh;font-size:clamp(11px,1.6vh,16px)}
-span{font-size:clamp(14px,2.4vh,24px)}
 video{object-fit:contain}
 #failure{display:grid;align-content:center;justify-items:center;gap:20px;background:#063a40}
 a{color:white}
 @media(max-aspect-ratio: 1/1){
  #world{background-image:url(portrait.webp)}
  h1{font-size:20vw;top:10%}
- footer{bottom:max(6%,env(safe-area-inset-bottom))}
+ footer{bottom:max(15%,env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:no-preference){
  footer{animation:appear .7s .8s backwards}
@@ -54,9 +51,7 @@ a{color:white}
   <div id="world" aria-hidden="true"></div>
   <h1>FOLD</h1>
   <footer>
-    <button id="start" aria-describedby="notice">START GAME</button>
-    <small id="notice">Fullscreen · Sound on</small>
-    <span>fold.endfield.link</span>
+    <button id="start">START GAME</button>
   </footer>
 </main>
 <video hidden playsinline controls preload="metadata" src="./Never-Gonna-Give-You-Up.mp4"></video>

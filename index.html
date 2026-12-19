@@ -1,116 +1,98 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>有一份礼物给你</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FOLD</title>
 <style>
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body { margin: 0; background: #000; font: 16px system-ui, sans-serif; }
-  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  main {
-    position: fixed; inset: 0; overflow: auto; display: flex; padding: 22px;
-    background: radial-gradient(ellipse at top, #d5eadf, #95c4b8);
-    color: #153f42;
-  }
-  section {
-    margin: auto; width: min(100%, 820px); padding: 10px;
-    background: repeating-linear-gradient(125deg,#da5344 0 14px,#fff9e9 14px 26px,#236564 26px 40px,#fff9e9 40px 52px);
-    border-radius: 12px; box-shadow: 0 24px 54px #163d4133, 0 3px 4px #163d4133;
-  }
-  article {
-    background: #fffaed; padding: clamp(18px,4vw,44px);
-    border-radius: 5px; display: grid; grid-template-columns: 46% 54%;
-    align-items: center; text-align: center;
-  }
-  header {
-    grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center;
-    font: bold 13px monospace; letter-spacing: .14em; margin-bottom: 36px;
-  }
-  header span { transform: rotate(6deg); color: #bd392a; border: 2px dashed; padding: 7px 12px; }
-  svg { width: 90%; margin: auto; }
-  div { border-left: 1px dashed #a5afa0; padding: 18px 0 18px 10%; }
-  h1 { font-size: clamp(22px,3vw,32px); margin: 0 0 10px; }
-  em { display: block; font: italic 22px Georgia,serif; color: #ad422e; }
-  button {
-    margin: 30px 0 14px; padding: 15px 0; width: min(100%,260px);
-    border: 0; background: #165750; color: white; border-radius: 30px;
-    font: bold 18px system-ui; cursor: pointer;
-  }
-  button:hover { background: #103e39; transform: translateY(-2px); }
-  small { display: block; color: #536664; }
-  @media(max-width: 680px) {
-    article { display: block; }
-    header { margin-bottom: 12px; font-size: 11px; }
-    svg { width: min(80%,220px); }
-    div { border: 0; padding: 12px 0; }
-    button { margin-top: 20px; }
-  }
-  p { position: fixed; inset: 0; margin: auto; height: fit-content; text-align: center; color: white; }
-  a { color: inherit; }
+@font-face{font-family:Fold;src:url(fold.woff2);font-weight:300;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:black;color:#fffaf1;font-family:system-ui,sans-serif}
+main,video,canvas,#failure{position:fixed;inset:0;width:100%;height:100%}
+main{background:linear-gradient(#114956,#398989 45%,#fee2ca);isolation:isolate;overflow:hidden}
+#world{position:absolute;inset:0;z-index:-2;background:center/cover no-repeat url(landscape.webp);animation:appear .8s}
+#world.live{background-image:none}
+#world.live:after{
+ content:"";position:absolute;inset:0 -20%;pointer-events:none;
+ background:radial-gradient(ellipse 31% 16% at 28% 88%,#fffaf1aa,transparent),
+ radial-gradient(ellipse 43% 21% at 76% 93%,#e7ffffb0,transparent),
+ linear-gradient(transparent 55%,#a2e0df66 76%,#c4e4df 98%);
+ animation:drift 19s ease-in-out infinite alternate;
+}
+@keyframes drift{from{transform:translateX(-10%)}to{transform:translateX(10%)}}
+canvas{display:block}
+main:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#022f3c44,transparent 29%,transparent 63%,#063d4166 82%,#05373eaa)}
+h1{position:absolute;top:5%;margin:0;width:100%;font:300 min(12vw,19vh)/1 Fold,sans-serif;text-align:center;letter-spacing:.23em;padding-left:.23em;text-shadow:0 3px 15px #00384244;animation:title 1.2s}
+footer{position:absolute;bottom:max(3%,env(safe-area-inset-bottom));width:100%;text-align:center;text-shadow:0 1px 6px #003438}
+button{display:block;margin:auto;border:1px solid #cbfff5;border-radius:99px;background:linear-gradient(165deg,#239a93,#086963 55%,#034744);color:white;font:500 clamp(18px,min(3vw,4.5vh),46px)/1 system-ui;letter-spacing:.16em;padding:.67em 1.8em .7em 1.96em;cursor:pointer;transition:transform .22s;animation:glow 4s ease-in-out infinite}
+button:hover{transform:scale(1.04)}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid white;outline-offset:5px}
+small,span{display:block;letter-spacing:.1em}
+small{margin:1.4vh 0 1.7vh;font-size:clamp(11px,1.6vh,16px)}
+span{font-size:clamp(14px,2.4vh,24px)}
+video{object-fit:contain}
+#failure{display:grid;align-content:center;justify-items:center;gap:20px;background:#063a40}
+a{color:white}
+@media(max-aspect-ratio: 1/1){
+ #world{background-image:url(portrait.webp)}
+ h1{font-size:20vw;top:10%}
+ footer{bottom:max(6%,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+ footer{animation:appear .7s .8s backwards}
+}
+@keyframes appear{from{opacity:.3}}
+@keyframes title{from{opacity:0;letter-spacing:.13em;padding-left:.13em}}
+@keyframes glow{0%,100%{box-shadow:0 0 16px #bffffd66,inset 0 1px 5px #fff4}50%{box-shadow:0 0 35px #aaffefaa,inset 0 1px 5px #fff5}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<video hidden playsinline controls preload="auto" src="./Never-Gonna-Give-You-Up.mp4"></video>
 <main>
-  <section>
-    <article>
-    <header>AIR MAIL ✈ <span>FOR YOU</span></header>
-    <svg viewBox="0 0 240 196" aria-hidden="true">
-      <ellipse cx="120" cy="176" rx="82" ry="8" fill="#ebe3cd"/>
-      <g stroke="#153f42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-        <g transform="rotate(-7 120 100)">
-          <rect x="56" y="78" width="128" height="94" rx="8" fill="#64b8a1"/>
-          <path fill="#ff7057" d="M107 85h26v87h-26z"/>
-          <path fill="#ff7057" d="M120 64C35 63 70 -20 120 64C170 -20 205 63 120 64Z"/>
-          <path fill="none" d="M93 44l27 20 27-20"/>
-          <rect x="46" y="63" width="148" height="32" rx="6" fill="#90d6bb"/>
-          <path fill="#ff7057" d="M104 63h32v32h-32z"/>
-        </g>
-        <path fill="#ffce54" d="M33 34q0 17 14 19-14 2-14 19Q31 55 19 53q12-2 14-19ZM210 96q0 17 14 19-14 2-14 19-2-17-14-19 12-2 14-19Z"/>
-        <path stroke="#ef534e" stroke-width="5" d="m27 120 7 9M187 35l9-10M205 56l11-3"/>
-      </g>
-    </svg>
-    <div>
-    <h1>寄给你的小惊喜</h1>
-    <em>A little something for you</em>
-    <button>拆开礼物　→</button>
-    <small>将全屏播放 · 含声音</small>
-  </div>
-    </article>
-  </section>
+  <div id="world" aria-hidden="true"></div>
+  <h1>FOLD</h1>
+  <footer>
+    <button id="start" aria-describedby="notice">START GAME</button>
+    <small id="notice">Fullscreen · Sound on</small>
+    <span>fold.endfield.link</span>
+  </footer>
 </main>
-<p hidden>播放失败，<a href="./Never-Gonna-Give-You-Up.mp4">直接打开视频</a></p>
+<video hidden playsinline controls preload="metadata" src="./Never-Gonna-Give-You-Up.mp4"></video>
+<div id="failure" hidden>
+  <strong role="alert">Playback failed</strong>
+  <button id="retry">Retry</button>
+  <a href="./Never-Gonna-Give-You-Up.mp4">Open video directly</a>
+</div>
 <script>
-  const video = document.querySelector('video');
-  const card = document.querySelector('main');
-  const error = document.querySelector('p');
-
-  function showError() {
-    if (!card.hidden) return;
-    error.hidden = false;
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+const video = document.querySelector('video');
+const card = document.querySelector('main');
+const failure = document.querySelector('#failure');
+function fail(){
+  if (!card.hidden) return;
+  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  failure.hidden=false;
+  document.querySelector('#retry').focus();
+}
+function play(){
+  card.hidden=true;
+  failure.hidden=true;
+  video.hidden=false;
+  video.muted=false;
+  if(video.error) video.load();
+  // Both requests require the original gesture.
+  video.play().catch(fail);
+  if(document.fullscreenEnabled && video.requestFullscreen){
+    video.requestFullscreen().catch(()=>video.focus());
+  }else if(video.webkitEnterFullscreen){
+    try{video.webkitEnterFullscreen()}catch{video.focus()}
   }
-
-  video.addEventListener('error', showError);
-  document.querySelector('button').addEventListener('click', () => {
-    card.hidden = true;
-    video.hidden = false;
-    if (video.error) return showError();
-
-    // Keep both requests in the original click, before any await.
-    video.muted = false;
-    video.play().catch(() => {
-      if (video.error) showError();
-      else video.focus();
-    });
-    if (document.fullscreenEnabled && video.requestFullscreen) {
-      video.requestFullscreen().catch(() => video.focus());
-    } else if (video.webkitEnterFullscreen) {
-      try { video.webkitEnterFullscreen(); } catch { video.focus(); }
-    }
-  });
+}
+video.addEventListener('error',fail);
+document.querySelector('#start').onclick=play;
+document.querySelector('#retry').onclick=play;
 </script>
+<script type="module" src="./scene.js"></script>
 </body>
 </html>

@@ -44,12 +44,6 @@ a{color:white}
 @keyframes title{from{opacity:0;letter-spacing:.13em;padding-left:.13em}}
 @keyframes glow{0%,100%{box-shadow:0 0 16px #bffffd66,inset 0 1px 5px #fff4}50%{box-shadow:0 0 35px #aaffefaa,inset 0 1px 5px #fff5}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#sound{
- position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;
- width:44px;height:44px;display:grid;place-items:center;padding:0;
- background:#05373ebd;animation:none;border-color:#fff8;
-}
-#sound[aria-pressed="true"] .slash{display:none}
 </style>
 </head>
 <body>
@@ -57,14 +51,6 @@ a{color:white}
   <div id="world" aria-hidden="true"></div>
   <h1>FOLD</h1>
   <audio src="./ambient.mp3" loop preload="auto"></audio>
-  <button id="sound" aria-label="Background music" aria-pressed="false" title="Play music">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M9 18V5l12-2v13M9 9l12-2"/>
-      <ellipse cx="6" cy="18" rx="3" ry="2.5"/>
-      <ellipse cx="18" cy="16" rx="3" ry="2.5"/>
-      <path class="slash" d="M2 2l20 20"/>
-    </svg>
-  </button>
   <footer>
     <button id="start">START GAME</button>
   </footer>
@@ -80,19 +66,14 @@ const video = document.querySelector('video');
 const card = document.querySelector('main');
 const failure = document.querySelector('#failure');
 const music = document.querySelector('audio');
-const sound = document.querySelector('#sound');
-let mutedByUser=false;
-function syncMusic(){
-  sound.setAttribute('aria-pressed',String(!music.paused));
-  sound.title=music.paused?'Play music':'Mute sound';
+// Browsers may defer audible playback until the first user gesture.
+function startMusic(event){
+  if (card.hidden || !music.paused || event?.target.closest?.('#start')) return;
+  music.play().catch(() => {});
 }
-music.onplaying=music.onpause=syncMusic;
-sound.onclick=()=>{
-  mutedByUser=!music.paused;
-  if(mutedByUser) music.pause();
-  else music.play().catch(syncMusic);
-};
-music.play().catch(syncMusic);
+startMusic();
+card.addEventListener('click',startMusic);
+card.addEventListener('keydown',startMusic);
 function fail(){
   if (!card.hidden) return;
   if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -104,7 +85,7 @@ function play(){
   card.hidden=true;
   failure.hidden=true;
   video.hidden=false;
-  video.muted=mutedByUser;
+  video.muted=false;
   if(video.error) video.load();
   // Both requests require the original gesture.
   video.play().catch(fail);

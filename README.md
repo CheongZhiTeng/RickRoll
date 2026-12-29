@@ -79,3 +79,5 @@ The stable download after publication is `https://github.com/CheongZhiTeng/RickR
 - If the page cannot load, verify the domain certificate, Android System WebView version and network. A 403 from repo.reactnative.dev while resolving Android AAR files means the build network must allow Maven Central's official React Native redirect. GitHub-hosted builds can be used instead.
 - Missing secrets or a fingerprint mismatch stop signing. Restore the original key. Do not bypass the check or regenerate a key. For install conflicts, compare app IDs, signing fingerprints and version codes.
 - If the download button is missing, check GitHub API rate limits and the latest public release's tag and asset names. A draft or prerelease alone will not enable the button.
+
+After publishing, run **Verify FOLD website** with the release option for a live HTTPS and download checksum check. **Test published Android APK** verifies the latest signature and uses an Android 14 emulator to test installation, loading the live site without Metro, Back, offline handling and retry. The smoke script clears app data and changes connectivity. Use it only on a disposable emulator.

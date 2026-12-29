@@ -1,0 +1,26 @@
+name: Test published Android APK
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Download public APK and authenticate its signer
+        run: |
+          curl -fLsS --retry 2 "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/FOLD.apk" -o FOLD.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs FOLD.apk > cert.txt
+          test "$(awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}' cert.txt)" = "$(cat mobile/signing-cert.sha256)"
+      - name: Enable emulator acceleration on the ephemeral runner
+        run: sudo chown "$USER" /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash mobile/scripts/smoke.sh FOLD.apk

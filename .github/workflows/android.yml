@@ -1,0 +1,122 @@
+name: FOLD Android
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this version as an approved GitHub Release
+        type: boolean
+        default: false
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fold-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install dependencies and validate
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          EXPO_OFFLINE=1 npx expo install --check
+      - name: Install pinned Android components
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+      - name: Generate native project and assemble standalone APK
+        env:
+          NODE_ENV: production
+          EXPO_NO_TELEMETRY: '1'
+        run: |
+          npm run prepare:android
+          npm run build:android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-android
+          path: mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: android-signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-android
+          path: incoming
+      - name: Prepare signing tools
+        run: sdkmanager 'build-tools;36.0.0'
+      - name: Sign, verify identity and inspect APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FOLD_KEYSTORE_BASE64 }}
+          FOLD_STORE_PASSWORD: ${{ secrets.FOLD_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export FOLD_KEYSTORE="$RUNNER_TEMP/fold.p12"
+          trap 'rm -f "$FOLD_KEYSTORE"' EXIT
+          printf '%s' "${KEYSTORE_BASE64:?Missing FOLD_KEYSTORE_BASE64}" | base64 -d > "$FOLD_KEYSTORE"
+          unset KEYSTORE_BASE64
+          bash mobile/scripts/sign.sh "$GITHUB_WORKSPACE/incoming/app-release-unsigned.apk"
+          cat mobile/dist/*.sha256 >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FOLD-Android
+          path: |
+            mobile/dist/*.apk
+            mobile/dist/*.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    needs: sign
+    if: inputs.publish || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: FOLD-Android
+          path: release
+      - name: Publish versioned APK and stable download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(node -p "require('./mobile/app.json').expo.version")"
+          (cd release && sha256sum -c "FOLD-$tag.apk.sha256")
+          cp "release/FOLD-$tag.apk" release/FOLD.apk
+          gh release create "$tag" release/* --target "$GITHUB_SHA" --title "FOLD $tag" --notes-file mobile/CHANGELOG.md

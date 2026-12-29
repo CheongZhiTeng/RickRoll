@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+mobile/android/
+mobile/ios/
+mobile/dist/
+*.keystore
+*.p12
+*.jks
+*.apk
+*.aab
+.env*
+*.pem
+*.key
+local.properties

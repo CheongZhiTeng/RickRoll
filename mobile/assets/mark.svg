@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <defs>
+  <radialGradient id="ball" cx=".34" cy=".22" r=".8"><stop stop-color="#ffe3c7"/><stop offset=".34" stop-color="#ff8764"/><stop offset="1" stop-color="#d5392d"/></radialGradient>
+ </defs>
+ <path fill="#fff7e9" d="M234 468 494 338 790 486 688 537 494 440 436 469 591 547 499 593 344 515 234 570Z"/>
+ <path fill="#ffb793" d="M234 468 344 523V763L234 708ZM436 469 494 440 688 537V600L494 503 436 532ZM344 515 499 593V659L344 582Z"/>
+ <path fill="#cb8268" d="M344 523 436 477V532L499 593V659L436 627V717L344 763ZM499 593 591 547V613L499 659ZM688 537 790 486V549L688 600Z"/>
+ <circle cx="494" cy="323" r="89" fill="url(#ball)"/>
+</svg>

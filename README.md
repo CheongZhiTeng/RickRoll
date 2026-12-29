@@ -7,7 +7,7 @@ FOLD Mobile is a standalone Android client for the live site. Android 7.0 or lat
 ## Layout and development
 
 - The root contains the static site, Three.js scene, local assets and custom domain. Serve locally with `python3 -m http.server 3000 --bind 127.0.0.1`. Publish only changed site files from main to the root of `gh-pages`. Preserve CNAME and do not copy the Android project or local credentials there.
-- `download.js` checks GitHub's public latest-release API. It shows a download only for the expected versioned APK and hides it for the FOLDMobile WebView user agent, missing releases, invalid assets, API limits or network errors.
+- `download.js` defaults to the signed APK mirrored under `downloads/` on `gh-pages`. The icon stays available if the public GitHub API is unavailable and stays hidden in FOLD Mobile. A valid latest release with a different version can replace the link.
 - `mobile/` contains Expo SDK 54, React Native and react-native-webview. The native project is generated. Make lasting changes in Expo config or scripts, never inside the generated android directory.
 - `.github/workflows/android.yml` builds with Gradle on GitHub-hosted Linux. No Expo account, EAS, app server or database is required.
 
@@ -78,7 +78,7 @@ The stable download after publication is `https://github.com/CheongZhiTeng/RickR
 - Launch offline, restore connectivity and tap Retry. Test external HTTPS links, blocked non-web schemes and Back with and without WebView history. Test an upgrade on a device that already has the previous signed release.
 - If the page cannot load, verify the domain certificate, Android System WebView version and network. A 403 from repo.reactnative.dev while resolving Android AAR files means the build network must allow Maven Central's official React Native redirect. GitHub-hosted builds can be used instead.
 - Missing secrets or a fingerprint mismatch stop signing. Restore the original key. Do not bypass the check or regenerate a key. For install conflicts, compare app IDs, signing fingerprints and version codes.
-- If the download button is missing, check GitHub API rate limits and the latest public release's tag and asset names. A draft or prerelease alone will not enable the button.
+- To refresh the Pages mirror, verify the new release APK checksum, add the versioned APK to `downloads/` on `gh-pages`, and update `mirroredTag` in `download.js` on both branches. Deploy the APK and updated script together. Run **Verify FOLD website** with the release option to compare both downloads against the published checksums.
 
 After publishing, run **Verify FOLD website** with the release option for a live HTTPS and download checksum check. **Test published Android APK** verifies the latest signature and uses an Android 14 emulator to test installation, loading the live site without Metro, Back, offline handling and retry. The smoke script clears app data and changes connectivity. Use it only on a disposable emulator.
 

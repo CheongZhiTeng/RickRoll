@@ -36,3 +36,18 @@ jobs:
           curl -fsSL "$base/latest/download/FOLD.apk" -o "$file"
           curl -fsSL "$base/download/$tag/$file.sha256" -o checksum
           sha256sum -c checksum
+      - name: Verify direct Pages APK and checksum
+        if: inputs.release
+        run: |
+          set -euo pipefail
+          site=https://fold.endfield.link
+          curl --retry 2 -fsS "$site/download.js" -o download.js
+          mirror_tag=$(sed -n "s/^  const mirroredTag = '\(v[0-9][0-9.]*\)';$/\1/p" download.js)
+          [[ "$mirror_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mirror_file="FOLD-$mirror_tag.apk"
+          mkdir -p mirror
+          cd mirror
+          status=$(curl --retry 2 -fsS -o "$mirror_file" -w '%{http_code}' "$site/downloads/$mirror_file")
+          test "$status" = 200
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$mirror_tag/$mirror_file.sha256" -o checksum
+          sha256sum -c checksum

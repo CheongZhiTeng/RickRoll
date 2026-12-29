@@ -81,3 +81,21 @@ The stable download after publication is `https://github.com/CheongZhiTeng/RickR
 - If the download button is missing, check GitHub API rate limits and the latest public release's tag and asset names. A draft or prerelease alone will not enable the button.
 
 After publishing, run **Verify FOLD website** with the release option for a live HTTPS and download checksum check. **Test published Android APK** verifies the latest signature and uses an Android 14 emulator to test installation, loading the live site without Metro, Back, offline handling and retry. The smoke script clears app data and changes connectivity. Use it only on a disposable emulator.
+
+### Publishing from a restricted workstation
+
+If your workstation cannot reach the GitHub release upload endpoint, **Publish offline-signed FOLD** accepts a verified APK on a temporary branch. This exposes the signed binary to repository readers, so use it only for approved public releases. Never stage a keystore, password or unsigned APK on this branch. From the repository root, set SOURCE to the full main-branch SHA that produced the unsigned build. Confirm the version and key before running these Bash commands.
+
+```bash
+set -euo pipefail
+tag="v$(node -p "require('./mobile/app.json').expo.version")"
+(cd mobile/dist && sha256sum -c "FOLD-$tag.apk.sha256")
+digest=$(cut -d' ' -f1 "mobile/dist/FOLD-$tag.apk.sha256")
+blob=$(git hash-object -w "mobile/dist/FOLD-$tag.apk")
+tree=$(printf '100644 blob %s\tFOLD.apk\n' "$blob" | git mktree)
+commit=$(git commit-tree "$tree" -m "Approved signed FOLD $tag")
+git push origin "$commit:refs/heads/offline-signing/$tag"
+gh workflow run publish-signed.yml --ref main -f source="$SOURCE" -f checksum="$digest"
+```
+
+After confirming publication, check the release checksum and remove only this temporary ref with `git push --force-with-lease="refs/heads/offline-signing/$tag:$commit" origin ":refs/heads/offline-signing/$tag"`. The normal build and publish workflow does not require a staging branch.

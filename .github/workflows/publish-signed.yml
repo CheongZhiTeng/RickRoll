@@ -1,0 +1,50 @@
+name: Publish offline-signed FOLD
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Reviewed build commit SHA
+        required: true
+        type: string
+      checksum:
+        description: SHA-256 of the approved signed APK on offline-signing/vVERSION
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate and publish the approved standalone APK
+        env:
+          SOURCE: ${{ inputs.source }}
+          EXPECTED: ${{ inputs.checksum }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE" =~ ^[a-f0-9]{40}$ && "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          git merge-base --is-ancestor "$SOURCE" HEAD
+          version=$(git show "$SOURCE:mobile/app.json" | jq -r .expo.version)
+          code=$(git show "$SOURCE:mobile/app.json" | jq -r .expo.android.versionCode)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          file="FOLD-$tag.apk"
+          git show "origin/offline-signing/$tag:FOLD.apk" > "$file"
+          echo "$EXPECTED  $file" > "$file.sha256"
+          sha256sum -c "$file.sha256"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --print-certs "$file" > certificate.txt
+          test "$(awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}' certificate.txt)" = "$(cat mobile/signing-cert.sha256)"
+          "$tools/aapt" dump badging "$file" > manifest.txt
+          grep -F "package: name='link.endfield.fold' versionCode='$code' versionName='$version'" manifest.txt
+          if grep -q application-debuggable manifest.txt; then exit 1; fi
+          git show "$SOURCE:mobile/CHANGELOG.md" > notes.md
+          cp "$file" FOLD.apk
+          gh release create "$tag" "$file" "$file.sha256" FOLD.apk --target "$SOURCE" --title "FOLD $tag" --notes-file notes.md

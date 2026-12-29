@@ -1,0 +1,38 @@
+name: Verify FOLD website
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Also verify the latest Android release and stable URL
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify production HTTPS and website assets
+        run: |
+          set -euo pipefail
+          site=https://fold.endfield.link
+          curl --retry 2 -fsS "$site/" -o home.html
+          grep -F 'id="android-download"' home.html
+          grep -F 'id="start"' home.html
+          for file in download.js scene.js fold.woff2 portrait.webp landscape.webp; do
+            curl --retry 2 -fsS "$site/$file" -o /dev/null
+          done
+      - name: Verify public download and checksum
+        if: inputs.release
+        run: |
+          set -euo pipefail
+          curl -fsS "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" -o latest.json
+          tag=$(jq -r .tag_name latest.json)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file="FOLD-$tag.apk"
+          base="https://github.com/$GITHUB_REPOSITORY/releases"
+          jq -e --arg name "$file" '.assets[] | select(.name==$name and .state=="uploaded" and .size>0)' latest.json >/dev/null
+          curl -fsSL "$base/latest/download/FOLD.apk" -o "$file"
+          curl -fsSL "$base/download/$tag/$file.sha256" -o checksum
+          sha256sum -c checksum

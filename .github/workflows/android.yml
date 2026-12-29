@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     defaults:
       run:
@@ -46,10 +46,11 @@ jobs:
           npm ci --no-audit --no-fund
           npm test
           EXPO_OFFLINE=1 npx expo install --check
-      - uses: android-actions/setup-android@v3
-      - name: Install pinned Android components
+      - name: Verify runner Android SDK
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          # Android Gradle Plugin installs missing NDK and CMake packages.
       - name: Generate native project and assemble standalone APK
         env:
           NODE_ENV: production
@@ -71,7 +72,7 @@ jobs:
   stage:
     needs: build
     if: inputs.local_signing
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -90,7 +91,7 @@ jobs:
   sign:
     needs: build
     if: ${{ !inputs.local_signing }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: android-signing
     steps:
@@ -101,9 +102,8 @@ jobs:
         with:
           name: unsigned-android
           path: incoming
-      - uses: android-actions/setup-android@v3
       - name: Prepare signing tools
-        run: sdkmanager 'build-tools;36.0.0'
+        run: test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
       - name: Sign, verify identity and inspect APK
         env:
           KEYSTORE_BASE64: ${{ secrets.FOLD_KEYSTORE_BASE64 }}
@@ -129,7 +129,7 @@ jobs:
   release:
     needs: sign
     if: inputs.publish || startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
